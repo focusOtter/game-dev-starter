@@ -30,7 +30,10 @@ This file is the short, opinionated version — our rules, not the research.*
 - **Production with Devin.** Once a prototype proves out, version control,
   consistent iteration, and production move to Devin — specifically the
   **Product Engineer** bot, which owns game dev since Dec 24, 2026 (it
-  absorbed the Game Studio and iOS Engineer lanes). QA Engineer bot tests.
+  absorbed the Game Studio and iOS Engineer lanes). Edison does QA
+  (spec-compliance review + live verification) since Dec 24, 2026 — the
+  QA Engineer bot was deleted. Roblox projects route to the dedicated
+  **Roblox Engineer** bot (Dec 25, 2026) — see section 6.
 - **The handoff is a prompt + a repo.** Edison drafts the handoff (design
   brief, asset manifest, what the prototype proved), Michael gives it to
   Devin, Devin builds in the repo. The repo is the source of truth.
@@ -87,3 +90,49 @@ sunset. Phaser prototype built by Edison in a Muse space with generated
 painterly art and a sliced style-B sprite of Michael. Proof the flow works:
 brief → art → playable in hours. Production port (if it graduates) goes to
 Devin's Product Engineer in Godot, using the prototype as the spec.
+
+## 6. The Roblox + Rojo workflow (proven Dec 25, 2026 — roblox-rlgl)
+
+Roblox games don't follow the Phaser/Godot split above; they run on this
+loop, proven end-to-end on the family Red Light Green Light POC.
+
+**Why Rojo, not Studio MCP:** Roblox auth blocks Devin's cloud machines
+(CAPTCHA at signup; Studio sign-in's authorization code fails because the
+cloud Mac's outbound IP alternates mid-flow). Devin therefore never touches
+Studio or a Roblox account. It writes Luau in the repo; Rojo syncs it into
+Michael's Studio. Studio MCP is benched unless Devin ever gets a Studio
+session that can actually sign in.
+
+**Roles:** Michael = producer/ops (community, assets, sync, playtest,
+publish). Devin = **Roblox Engineer** bot (all Luau; writes blind — it
+cannot run the game). Edison = spec, handoff, and QA review of every PR
+before playtest.
+
+**The loop:**
+
+1. Michael + Edison iterate on the design.
+2. Edison publishes the repo with the spec and handoff (POC-SPEC.md,
+   DEVIN-HANDOFF.md).
+3. Michael points Devin (Roblox Engineer) at the repo. Devin reviews,
+   answers/asks clarifying questions in the issue, then builds.
+4. Michael points the PR to Edison for an honest spec-compliance review.
+5. Michael clones the repo locally. The VS Code Rojo extension initializes
+   the project and writes `aftman.toml`, pinning the Rojo version — commit
+   and push it (once per project). Start the local server: `rojo serve`
+   (or via the extension).
+6. In Roblox Studio, the Rojo plugin connects to the local server (the
+   plugin is the client; the server is already running).
+7. Code syncs into Studio — and keeps syncing live. Devin merges a fix →
+   `git pull` → it's in the open Studio session.
+8. Michael plays and leaves feedback. Feedback becomes Devin's next PR —
+   back to step 4.
+
+**Two rules that are easy to miss:**
+
+- **Sync ≠ publish.** File → Publish to Roblox is what saves the place for
+  players. Syncing only fills the open Studio session.
+- **Assets take the audit detour.** Free Creator Store models are the #1
+  backdoor vector. Insert candidates into a scratch Baseplate place, run
+  the audit script (`tools/audit-model.luau`) in Edit mode, and only move
+  models with 0 findings into the real place. Never hit Play in a place
+  holding unaudited models.
