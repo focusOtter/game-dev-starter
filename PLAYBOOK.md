@@ -116,10 +116,12 @@ before playtest.
 3. Michael points Devin (Roblox Engineer) at the repo. Devin reviews,
    answers/asks clarifying questions in the issue, then builds.
 4. Michael points the PR to Edison for an honest spec-compliance review.
-5. Michael clones the repo locally. The VS Code Rojo extension initializes
-   the project and writes `aftman.toml`, pinning the Rojo version — commit
-   and push it (once per project). Start the local server: `rojo serve`
-   (or via the extension).
+5. Michael clones the repo locally and serves from a terminal (Ghostty —
+   no editor needed). The toolchain manager is **Rokit**, Aftman's
+   successor (Aftman is in minimal maintenance; its Homebrew formula is
+   disabled). One-time per machine: install Rokit via its install script.
+   The project pins its Rojo version in `rokit.toml` — committed, so it
+   travels with the repo. Per clone: `rokit install`, then `rojo serve`.
 6. In Roblox Studio, the Rojo plugin connects to the local server (the
    plugin is the client; the server is already running).
 7. Code syncs into Studio — and keeps syncing live. Devin merges a fix →
